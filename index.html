@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jithin Chidepudi | Portfolio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES & RESET --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-card: rgba(20, 20, 25, 0.6);
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --text-main: #e0e0e0;
+            --text-muted: #8b9bb4;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor {
+            width: 20px; height: 20px;
+            border: 1px solid var(--neon-blue);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+            mix-blend-mode: difference;
+        }
+        .cursor-dot {
+            width: 6px; height: 6px;
+            background: var(--neon-purple);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* --- BACKGROUND MESH --- */
+        .bg-mesh {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: 
+                linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)),
+                repeating-linear-gradient(0deg, transparent 0, transparent 1px, rgba(0, 243, 255, 0.03) 1px, rgba(0, 243, 255, 0.03) 2px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 1px, rgba(188, 19, 254, 0.03) 1px, rgba(188, 19, 254, 0.03) 2px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            z-index: -1;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 { font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+        h2 { font-size: 2.5rem; margin-bottom: 2rem; }
+        .gradient-text {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- LAYOUT --- */
+        section {
+            min-height: 80vh; /* Reduced slightly to fit more content */
+            padding: 6rem 10%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            padding: 1.5rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            background: rgba(5, 5, 5, 0.8);
+            z-index: 100;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--neon-blue); }
+        .nav-links a {
+            margin-left: 2rem; color: var(--text-main); text-decoration: none;
+            font-size: 0.9rem; transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--neon-purple); text-shadow: 0 0 8px var(--neon-purple); }
+
+        /* --- HERO --- */
+        .hero { min-height: 100vh; }
+        .hero h1 { font-size: 4rem; line-height: 1.1; margin-bottom: 1rem; }
+        .social-links { margin-top: 1.5rem; display: flex; gap: 1rem; }
+        .social-icon {
+            font-size: 1.5rem; color: var(--text-muted); transition: 0.3s;
+        }
+        .social-icon:hover { color: var(--neon-blue); transform: scale(1.1); }
+
+        .btn {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Orbitron';
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 20px var(--neon-blue); }
+
+        /* --- GLASS CARDS --- */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(5px);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            transition: 0.3s;
+        }
+        .glass-card:hover { border-color: var(--neon-purple); transform: translateY(-5px); }
+
+        /* --- GRID SYSTEMS --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+
+        /* --- SKILLS & CERTS --- */
+        .skill-tag {
+            display: inline-block;
+            margin: 0.3rem;
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--text-muted);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .skill-tag:hover { border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+
+        .cert-item {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.9rem; color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .cert-item i { color: var(--neon-purple); }
+
+        /* --- TIMELINE --- */
+        .timeline-item { border-left: 2px solid var(--neon-blue); padding-left: 1.5rem; margin-bottom: 2rem; position: relative; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -6px; top: 0;
+            width: 10px; height: 10px; background: var(--neon-purple); border-radius: 50%;
+        }
+        .date { font-size: 0.85rem; color: var(--neon-blue); margin-bottom: 0.5rem; display: block; font-family: 'Orbitron'; }
+        .list-bullet { list-style: none; margin-top: 0.5rem; }
+        .list-bullet li { margin-bottom: 0.3rem; font-size: 0.9rem; color: var(--text-muted); display: flex; gap: 10px;}
+        .list-bullet li::before { content: '>'; color: var(--neon-blue); }
+
+        /* --- FOOTER --- */
+        footer { text-align: center; padding: 3rem 10%; border-top: 1px solid var(--border); color: var(--text-muted); background: #000; }
+
+        /* Mobile */
+        @media(max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            section { padding: 4rem 5%; }
+            .nav-links { display: none; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-mesh"></div>
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <nav>
+        <div class="logo">JC<span style="color:var(--neon-purple)">.</span></div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#experience">Experience</a>
+            <a href="#projects">Projects</a>
+            <a href="#certs">Certifications</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <h2 class="anim-text" style="font-size: 1.5rem; color: var(--neon-blue);">Python Full Stack Trainee</h2>
+        <h1 class="anim-text">JITHIN <span class="gradient-text">CHIDEPUDI</span></h1>
+        <p class="anim-text" style="max-width: 600px; margin-bottom: 1rem; color: var(--text-muted);">
+            Driven tech professional with extensive Python experience. Enhancing user experiences, optimizing performance, and contributing to high-impact projects.
+        </p>
+        <div class="social-links anim-text">
+            <a href="https://linkedin.com/in/Chidepudi-jithin" target="_blank" class="social-icon"><i class="fab fa-linkedin"></i></a>
+            <a href="https://github.com/jithin7970" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
+            <a href="mailto:jithinchidepudi@gmail.com" class="social-icon"><i class="fas fa-envelope"></i></a>
+        </div>
+        <a href="#contact" class="btn anim-text">Get In Touch</a>
+    </section>
+
+    <section id="about">
+        <div class="grid-2">
+            <div class="anim-scroll">
+                <h2>About <span class="gradient-text">Me</span></h2>
+                <div class="glass-card">
+                    <p style="color: var(--text-muted);">
+                        I am currently based in <strong>Vijayawada, India</strong>. My strengths include Python backend development, API creation, and database management. I am also actively expanding my skillset in Frontend technologies to become a complete Full Stack Developer.
+                    </p>
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="margin-bottom:0.5rem; color:var(--neon-blue)">Languages</h4>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">
+                            Telugu (Native) | English (Professional) | Hindi (Limited)
+                        </p>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="margin-bottom:0.5rem; color:var(--neon-blue)">Interests</h4>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">
+                            Travelling, Tech News, Solving Sudoku & Math Puzzles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="anim-scroll">
+                <h2>Tech <span class="gradient-text">Stack</span></h2>
+                <div class="glass-card">
+                    <h4 style="margin-bottom: 10px;">Languages</h4>
+                    <div>
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">Java (Basics)</span>
+                        <span class="skill-tag">SQL / MySQL</span>
+                        <span class="skill-tag">C (Basics)</span>
+                        <span class="skill-tag">C++ (Basics)</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px; margin-bottom: 10px;">Frontend & Tools</h4>
+                    <div>
+                        <span class="skill-tag">HTML5</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">Bootstrap</span>
+                        <span class="skill-tag">Git</span>
+                        <span class="skill-tag">VS Code</span>
+                        <span class="skill-tag">PyCharm</span>
+                        <span class="skill-tag">MS Office</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience">
+        <h2 class="anim-scroll">Professional <span class="gradient-text">Experience</span></h2>
+        
+        <div class="timeline-item anim-scroll">
+            <h3 style="color: #fff;">Python Full Stack Intern</h3>
+            <span class="date">Codegnan, Vijayawada | Oct 2025 – Present</span>
+            <ul class="list-bullet">
+                <li>Completed Python development training with hands-on backend logic & problem-solving.</li>
+                <li>Worked with Flask to create basic REST API structures.</li>
+                <li>Built mini backend projects using Python and SQLAlchemy.</li>
+                <li>Assisted in connecting frontend and backend components.</li>
+                <li>Debugged and improved Python code structure for cleaner projects.</li>
+            </ul>
+        </div>
+
+        <h2 class="anim-scroll" style="margin-top: 3rem;">Education <span class="gradient-text">History</span></h2>
+        
+        <div class="timeline-item anim-scroll">
+            <h4>B.Tech (CSE - AI & ML)</h4>
+            <span class="date">NRI Institute of Technology | 2022 – 2026</span>
+            <p style="color: var(--text-muted);">CGPA: 8.6</p>
+        </div>
+        
+        <div class="timeline-item anim-scroll">
+            <h4>Intermediate (MPC Group)</h4>
+            <span class="date">Sri Chaitanya Bhaskar Bhavan | 2020 – 2022</span>
+            <p style="color: var(--text-muted);">Percentage: 72%</p>
+        </div>
+
+        <div class="timeline-item anim-scroll">
+            <h4>Schooling (SSC)</h4>
+            <span class="date">St. Ann’s E.M School, Tadepalligudem | 2019 – 2020</span>
+            <p style="color: var(--text-muted);">CGPA: 10</p>
+        </div>
+    </section>
+
+    <section id="projects">
+        <h2 class="anim-scroll">Key <span class="gradient-text">Projects</span></h2>
+        <div class="grid-3">
+            <div class="glass-card anim-scroll">
+                <h3>Movie Recommendation System</h3>
+                <span class="date">Apr 2025 – Jun 2025</span>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">
+                    Used Kaggle dataset to recommend movies based on user interests. Implemented data analysis and visualization to display results effectively.
+                </p>
+                <div style="margin-top:10px;">
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">Data Visualization</span>
+                </div>
+            </div>
+
+            <div class="glass-card anim-scroll">
+                <h3>Image Generation (ComfyUI)</h3>
+                <span class="date">Jan 2025 – Feb 2025</span>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">
+                    Generated images using AI models via ComfyUI and Hugging Face. Used complex prompts to visualize model outputs and understand AI workflows.
+                </p>
+                <div style="margin-top:10px;">
+                    <span class="skill-tag">ComfyUI</span>
+                    <span class="skill-tag">Hugging Face</span>
+                </div>
+            </div>
+
+            <div class="glass-card anim-scroll">
+                <h3>Mini Backend Projects</h3>
+                <span class="date">During Internship</span>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">
+                    Developed various backend utilities including Python Mini APIs, SQLAlchemy database interactions, and Flask structures.
+                </p>
+                <div style="margin-top:10px;">
+                    <span class="skill-tag">Flask</span>
+                    <span class="skill-tag">SQLAlchemy</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="certs">
+        <div class="grid-2">
+            <div class="anim-scroll">
+                <h2>Certifications</h2>
+                <div class="glass-card">
+                    <div class="cert-item"><i class="fas fa-certificate"></i> GenAI Certification</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Power of AI Agents</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Python Course (BDPS)</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> AI Transformative Learning</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Prompt Engineering Class</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Git Certification</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Data Analysis (APSSDC)</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> IoT (NPTEL)</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Prompt Engineering (IBM)</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> OpenCV Bootcamp</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> AI and Data Analysis</div>
+                    <div class="cert-item"><i class="fas fa-certificate"></i> Cloud Computing</div>
+                </div>
+            </div>
+
+            <div class="anim-scroll">
+                <h2>Extracurriculars</h2>
+                <div class="glass-card">
+                    <h3 style="color:var(--neon-blue); font-size: 1.2rem;">Kho-Kho Player</h3>
+                    <p style="color:var(--text-muted); margin-bottom: 1.5rem;">Main player in Zonals.</p>
+
+                    <h3 style="color:var(--neon-blue); font-size: 1.2rem;">Spoken English Leader</h3>
+                    <p style="color:var(--text-muted);">Led spoken English activities for a whole term in schooling, guiding peers in language development.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <h2 style="color: #fff;">Let's Work Together</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem;">
+            <a href="mailto:jithinchidepudi@gmail.com" style="color: var(--neon-blue); font-size: 1.2rem;">jithinchidepudi@gmail.com</a>
+            <span style="color: var(--text-muted);">+91 8897577886</span>
+            <span style="color: var(--text-muted);">Vijayawada, India</span>
+        </div>
+        
+        <div class="social-links" style="justify-content: center; margin-bottom: 2rem;">
+            <a href="https://linkedin.com/in/Chidepudi-jithin" target="_blank" class="social-icon"><i class="fab fa-linkedin"></i></a>
+            <a href="https://github.com/jithin7970" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
+        </div>
+        
+        <p style="font-size: 0.8rem;">&copy; 2025 Jithin Chidepudi.</p>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const dot = document.querySelector('.cursor-dot');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, .btn, .skill-tag, .social-icon').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(1.5)';
+                cursor.style.borderColor = 'var(--neon-purple)';
+                cursor.style.background = 'rgba(188, 19, 254, 0.1)';
+            });
+            item.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursor.style.borderColor = 'var(--neon-blue)';
+                cursor.style.background = 'transparent';
+            });
+        });
+
+        // Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero
+        gsap.from(".anim-text", {
+            duration: 1.2, y: 50, opacity: 0, stagger: 0.2, ease: "power3.out"
+        });
+
+        // Scroll Elements
+        gsap.utils.toArray('.anim-scroll').forEach(element => {
+            gsap.from(element, {
+                scrollTrigger: {
+                    trigger: element,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                },
+                duration: 1, y: 50, opacity: 0, ease: "power2.out"
+            });
+        });
+    </script>
+</body>
+</html>
